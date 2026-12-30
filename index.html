@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanfic VN - Không gian đọc & đăng truyện</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (UI) & Lora (Reading serif with full Vietnamese support) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Theme Variables: Light, Dark, Sepia */
+        :root, [data-theme="light"] {
+            --bg-main: #f8f7f4;
+            --bg-surface: #ffffff;
+            --bg-surface-hover: #f2f0ea;
+            --bg-input: #f2f0ea;
+            --text-primary: #22201e;
+            --text-secondary: #5c574f;
+            --text-muted: #8a8378;
+            --border-color: #e6e2d8;
+            --accent: #b45309;
+            --accent-hover: #92400e;
+            --accent-soft: #fef3c7;
+            --accent-text: #92400e;
+            --reader-bg: #fcfbf9;
+            --reader-text: #2c2825;
+            --shadow: 0 4px 20px -2px rgba(34, 32, 30, 0.06);
+        }
+
+        [data-theme="sepia"] {
+            --bg-main: #f1e8d6;
+            --bg-surface: #f7f0e1;
+            --bg-surface-hover: #ebe0ca;
+            --bg-input: #ebe0ca;
+            --text-primary: #3b2f21;
+            --text-secondary: #5e4c36;
+            --text-muted: #856f54;
+            --border-color: #dfd0b6;
+            --accent: #8c4a1d;
+            --accent-hover: #6e3712;
+            --accent-soft: #e6d2b5;
+            --accent-text: #6e3712;
+            --reader-bg: #f4ecd8;
+            --reader-text: #362a1d;
+            --shadow: 0 4px 20px -2px rgba(59, 47, 33, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #141312;
+            --bg-surface: #1e1c1a;
+            --bg-surface-hover: #282522;
+            --bg-input: #262320;
+            --text-primary: #eae6df;
+            --text-secondary: #b5ada2;
+            --text-muted: #7d766c;
+            --border-color: #2f2c28;
+            --accent: #d97706;
+            --accent-hover: #f59e0b;
+            --accent-soft: rgba(217, 119, 6, 0.16);
+            --accent-text: #fbbf24;
+            --reader-bg: #181715;
+            --reader-text: #ded8cf;
+            --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        .font-reading {
+            font-family: 'Lora', Georgia, serif;
+        }
+
+        .surface {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .surface-hover:hover {
+            background-color: var(--bg-surface-hover);
+        }
+
+        .theme-input {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .theme-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .theme-border {
+            border-color: var(--border-color);
+        }
+
+        .text-sec { color: var(--text-secondary); }
+        .text-mut { color: var(--text-muted); }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: #ffffff;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+        }
+        .btn-accent:active {
+            transform: scale(0.98);
+        }
+
+        .tag-active {
+            background-color: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .tag-inactive {
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+        .tag-inactive:hover {
+            background-color: var(--bg-surface-hover);
+            color: var(--text-primary);
+        }
+
+        .reader-surface {
+            background-color: var(--reader-bg);
+            color: var(--reader-text);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Cover gradient presets */
+        .cover-amber { background: linear-gradient(135deg, #d97706 0%, #78350f 100%); }
+        .cover-indigo { background: linear-gradient(135deg, #4f46e5 0%, #1e1b4b 100%); }
+        .cover-emerald { background: linear-gradient(135deg, #059669 0%, #064e3b 100%); }
+        .cover-rose { background: linear-gradient(135deg, #e11d48 0%, #4c0519 100%); }
+        .cover-slate { background: linear-gradient(135deg, #475569 0%, #0f172a 100%); }
+        .cover-violet { background: linear-gradient(135deg, #7c3aed 0%, #2e1065 100%); }
+
+        /* Hide scrollbars cleanly on pill rows */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Reading prose styling */
+        .reading-content p {
+            margin-bottom: 1.25em;
+            line-height: 1.85;
+            text-align: justify;
+        }
+
+        /* Modal backdrop animation */
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 surface border-b border-t-0 border-l-0 border-r-0 backdrop-blur-md bg-opacity-95">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <button onclick="goHome()" class="flex items-center gap-2.5 text-left group shrink-0">
+                <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shadow-sm">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Góc Truyện Nhỏ</h1>
+                    <p class="text-[11px] text-mut hidden sm:block leading-none">Đọc & sáng tác mỗi ngày</p>
+                </div>
+            </button>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Theme Switcher (Light / Sepia / Dark) -->
+                <div class="flex items-center p-1 rounded-xl theme-input" title="Chế độ đọc">
+                    <button onclick="setTheme('light')" data-theme-btn="light" class="theme-btn p-1.5 rounded-lg transition" aria-label="Chế độ Sáng">
+                        <i data-lucide="sun" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="setTheme('sepia')" data-theme-btn="sepia" class="theme-btn p-1.5 rounded-lg transition" aria-label="Chế độ Sepia">
+                        <i data-lucide="coffee" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="setTheme('dark')" data-theme-btn="dark" class="theme-btn p-1.5 rounded-lg transition" aria-label="Chế độ Tối">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Author Dashboard / Publish Button -->
+                <button onclick="openAuthorModal()" class="btn-accent px-3 sm:px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm shrink-0">
+                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Đăng truyện</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. HOME VIEW -->
+        <section id="home-view" class="fade-in">
+            <!-- Hero Intro Banner -->
+            <div class="surface rounded-2xl p-6 sm:p-8 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+                <div class="relative z-10 max-w-xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mb-3" style="background-color: var(--accent-soft); color: var(--accent-text);">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Không gian văn học & fanfiction
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Lưu giữ từng câu chữ, chạm đến từng cảm xúc</h2>
+                    <p class="text-sec text-sm sm:text-base">Khám phá những câu chuyện nguyên tác, fanfic hấp dẫn hoặc tự tay chấp bút đăng tải tác phẩm của riêng bạn.</p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <button onclick="openCreateStoryForm()" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Viết truyện mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search & Bookmark Filter Row -->
+            <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                        placeholder="Tìm theo tên truyện, tác giả hoặc từ khóa..."
+                        class="theme-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm transition">
+                </div>
+                <button id="bookmark-filter-btn" onclick="toggleBookmarkFilter()"
+                    class="tag-inactive border px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition shrink-0">
+                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    <span>Đã lưu</span>
+                    <span id="bookmark-count" class="text-xs px-1.5 py-0.5 rounded-full bg-black/10">0</span>
+                </button>
+            </div>
+
+            <!-- Genre Filter Pills -->
+            <div id="genre-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Story Grid -->
+            <div id="stories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden surface rounded-2xl p-12 text-center">
+                <div class="w-14 h-14 rounded-2xl theme-input flex items-center justify-center mx-auto mb-4 text-mut">
+                    <i data-lucide="book-x" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-1">Không tìm thấy truyện phù hợp</h3>
+                <p class="text-sec text-sm mb-5">Thử thay đổi từ khóa tìm kiếm, chọn thể loại khác hoặc đăng truyện mới nhé!</p>
+                <button onclick="resetFilters()" class="tag-inactive border px-4 py-2 rounded-xl text-sm font-medium">Xóa bộ lọc</button>
+            </div>
+        </section>
+
+        <!-- 2. STORY DETAIL VIEW -->
+        <section id="detail-view" class="hidden fade-in">
+            <button onclick="goHome()" class="inline-flex items-center gap-2 text-sm text-sec hover:text-primary mb-5 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại thư viện
+            </button>
+
+            <div class="surface rounded-2xl p-5 sm:p-8 mb-6">
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Cover -->
+                    <div id="detail-cover" class="w-full md:w-52 h-64 md:h-72 rounded-2xl p-5 flex flex-col justify-between text-white shadow-md shrink-0">
+                        <div class="flex justify-between items-start">
+                            <span id="detail-status-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-sm"></span>
+                        </div>
+                        <div>
+                            <h3 id="detail-cover-title" class="font-reading font-semibold text-xl leading-snug line-clamp-3"></h3>
+                            <p id="detail-cover-author" class="text-xs text-white/80 mt-2"></p>
+                        </div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <div id="detail-tags" class="flex flex-wrap gap-2 mb-3"></div>
+                            <h2 id="detail-title" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2"></h2>
+                            <p class="text-sec text-sm mb-4 flex items-center gap-2">
+                                <i data-lucide="feather" class="w-4 h-4"></i>
+                                <span>Tác giả: <strong id="detail-author" class="font-semibold text-primary"></strong></span>
+                            </p>
+                            <p id="detail-synopsis" class="text-sec text-sm sm:text-base leading-relaxed mb-6 whitespace-pre-line"></p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-4 border-t theme-border">
+                            <button id="btn-start-reading" onclick="startReadingFirstChapter()" class="btn-accent px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+                                <i data-lucide="book-open-check" class="w-4 h-4"></i> Bắt đầu đọc
+                            </button>
+                            <button id="detail-like-btn" onclick="toggleLikeCurrentStory()" class="tag-inactive border px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                                <span id="detail-like-count">0</span>
+                            </button>
+                            <button id="detail-bookmark-btn" onclick="toggleBookmarkCurrentStory()" class="tag-inactive border px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                                <span id="detail-bookmark-text">Lưu truyện</span>
+                            </button>
+                            <button onclick="openChapterManagerForCurrent()" class="tag-inactive border px-4 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 transition ml-auto">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i> Quản lý chương
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chapter List -->
+            <div class="surface rounded-2xl p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <i data-lucide="list" class="w-5 h-5 text-mut"></i> Danh sách chương
+                        <span id="detail-chapter-count" class="text-xs font-normal px-2 py-0.5 rounded-full theme-input">0</span>
+                    </h3>
+                    <button onclick="openAddChapterForCurrent()" class="text-sm font-medium flex items-center gap-1" style="color: var(--accent);">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm chương
+                    </button>
+                </div>
+                <div id="detail-chapters-list" class="divide-y theme-border">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. READING VIEW -->
+        <section id="reader-view" class="hidden fade-in max-w-3xl mx-auto">
+            <!-- Reader Top Controls -->
+            <div class="sticky top-16 z-30 surface rounded-2xl px-3 sm:px-4 py-2.5 mb-5 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="openStoryDetail(state.currentStoryId)" class="inline-flex items-center gap-1.5 text-sm font-medium text-sec hover:text-primary px-2 py-1 rounded-lg surface-hover transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline max-w-[160px] truncate" id="reader-back-title">Quay lại</span>
+                </button>
+
+                <!-- Font Size & Theme Quick Controls -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="adjustFontSize(-1)" class="tag-inactive border w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center" title="Giảm cỡ chữ">A-</button>
+                    <span id="font-size-display" class="text-xs text-mut w-7 text-center font-medium">18</span>
+                    <button onclick="adjustFontSize(1)" class="tag-inactive border w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center" title="Tăng cỡ chữ">A+</button>
+
+                    <div class="h-5 w-px mx-1 theme-border border-r"></div>
+
+                    <button id="reader-bookmark-btn" onclick="toggleBookmarkCurrentStory()" class="tag-inactive border p-2 rounded-lg" title="Lưu truyện">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    </button>
+                    <button id="reader-like-btn" onclick="toggleLikeCurrentStory()" class="tag-inactive border p-2 rounded-lg" title="Yêu thích">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reader Paper -->
+            <article class="reader-surface rounded-2xl px-5 sm:px-10 md:px-14 py-8 sm:py-12 shadow-sm mb-6">
+                <div class="text-center mb-8 pb-6 border-b theme-border">
+                    <p id="reader-story-title" class="text-xs uppercase tracking-widest text-mut font-medium mb-2"></p>
+                    <h2 id="reader-chapter-title" class="font-reading text-2xl sm:text-3xl font-semibold leading-snug mb-3"></h2>
+                    <p id="reader-chapter-meta" class="text-xs text-mut"></p>
+                </div>
+
+                <div id="reader-content" class="font-reading reading-content" style="font-size: 18px;">
+                    <!-- Populated by JS -->
+                </div>
+            </article>
+
+            <!-- Chapter Navigation Footer -->
+            <div class="surface rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <button id="btn-prev-chapter" onclick="navigateChapter(-1)" class="tag-inactive border px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Chương trước
+                </button>
+
+                <select id="reader-chapter-select" onchange="selectChapterFromDropdown(this.value)" class="theme-input px-3 py-2.5 rounded-xl text-sm font-medium sm:max-w-[240px] flex-1">
+                    <!-- Populated by JS -->
+                </select>
+
+                <button id="btn-next-chapter" onclick="navigateChapter(1)" class="btn-accent px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                    Chương sau <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t theme-border py-6 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mut">
+            <p>© 2026 <strong class="font-semibold">Góc Truyện Nhỏ</strong> — Dành cho những tâm hồn yêu chữ.</p>
+            <p>Dữ liệu truyện & cài đặt được lưu tự động trên trình duyệt của bạn.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== AUTHOR DASHBOARD MODAL ==================== -->
+    <div id="author-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="surface rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b theme-border flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg btn-accent flex items-center justify-center">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight" id="modal-title">Góc Tác Giả</h3>
+                        <p class="text-[11px] text-mut">Đăng truyện mới hoặc quản lý chương</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthorModal()" class="p-2 rounded-lg surface-hover text-mut hover:text-primary transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto flex-1">
+                <!-- Tab 1: Stories List -->
+                <div id="author-tab-list">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-sm text-sec">Tác phẩm hiện có (<span id="author-story-count">0</span>)</h4>
+                        <button onclick="showStoryForm()" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tạo truyện mới
+                        </button>
+                    </div>
+                    <div id="author-stories-list" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Create/Edit Story Form -->
+                <div id="author-tab-story-form" class="hidden">
+                    <button onclick="switchAuthorTab('list')" class="inline-flex items-center gap-1.5 text-xs text-sec hover:text-primary mb-4">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Quay lại danh sách
+                    </button>
+                    <form onsubmit="saveStoryForm(event)" class="space-y-4">
+                        <input type="hidden" id="story-form-id">
+                        <div>
+                            <label class="block text-xs font-semibold text-sec mb-1.5">Tên truyện *</label>
+                            <input type="text" id="story-form-title" required placeholder="Ví dụ: Mùa Hè Năm Ấy..." class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-sec mb-1.5">Tên tác giả *</label>
+                                <input type="text" id="story-form-author" required placeholder="Bút danh của bạn" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-sec mb-1.5">Trạng thái</label>
+                                <select id="story-form-status" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                                    <option value="Đang tiến hành">Đang tiến hành</option>
+                                    <option value="Hoàn thành">Hoàn thành</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sec mb-1.5">Thể loại (phân cách bằng dấu phẩy)</label>
+                            <input type="text" id="story-form-tags" placeholder="Ví dụ: Fantasy, Romance, One-shot" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sec mb-1.5">Màu bìa truyện</label>
+                            <div class="flex flex-wrap gap-2.5" id="cover-picker">
+                                <button type="button" onclick="selectCover('cover-amber')" data-cover="cover-amber" class="cover-opt w-9 h-9 rounded-xl cover-amber ring-2 ring-offset-2 ring-amber-600"></button>
+                                <button type="button" onclick="selectCover('cover-indigo')" data-cover="cover-indigo" class="cover-opt w-9 h-9 rounded-xl cover-indigo"></button>
+                                <button type="button" onclick="selectCover('cover-emerald')" data-cover="cover-emerald" class="cover-opt w-9 h-9 rounded-xl cover-emerald"></button>
+                                <button type="button" onclick="selectCover('cover-rose')" data-cover="cover-rose" class="cover-opt w-9 h-9 rounded-xl cover-rose"></button>
+                                <button type="button" onclick="selectCover('cover-slate')" data-cover="cover-slate" class="cover-opt w-9 h-9 rounded-xl cover-slate"></button>
+                                <button type="button" onclick="selectCover('cover-violet')" data-cover="cover-violet" class="cover-opt w-9 h-9 rounded-xl cover-violet"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sec mb-1.5">Tóm tắt nội dung *</label>
+                            <textarea id="story-form-synopsis" required rows="4" placeholder="Giới thiệu ngắn gọn về câu chuyện của bạn..." class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-y"></textarea>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" onclick="switchAuthorTab('list')" class="tag-inactive border px-4 py-2 rounded-xl text-sm font-medium">Hủy</button>
+                            <button type="submit" class="btn-accent px-5 py-2 rounded-xl text-sm font-medium">Lưu truyện</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tab 3: Manage Chapters for a Story -->
+                <div id="author-tab-chapters" class="hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="switchAuthorTab('list')" class="inline-flex items-center gap-1.5 text-xs text-sec hover:text-primary">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Danh sách truyện
+                        </button>
+                        <button onclick="showChapterForm()" class="btn-accent px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm chương mới
+                        </button>
+                    </div>
+                    <p class="text-sm font-bold mb-3" id="manage-chapters-story-title"></p>
+                    <div id="manage-chapters-list" class="space-y-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Tab 4: Add / Edit Chapter Editor -->
+                <div id="author-tab-chapter-form" class="hidden">
+                    <button onclick="switchAuthorTab('chapters')" class="inline-flex items-center gap-1.5 text-xs text-sec hover:text-primary mb-4">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Quay lại danh sách chương
+                    </button>
+                    <form onsubmit="saveChapterForm(event)" class="space-y-4">
+                        <input type="hidden" id="chapter-form-id">
+                        <div>
+                            <label class="block text-xs font-semibold text-sec mb-1.5">Tiêu đề chương *</label>
+                            <input type="text" id="chapter-form-title" required placeholder="Ví dụ: Chương 1: Khởi đầu" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-semibold text-sec">Nội dung chương *</label>
+                                <span id="editor-word-count" class="text-[11px] text-mut">0 từ</span>
+                            </div>
+                            <textarea id="chapter-form-content" required rows="12" oninput="updateWordCount()"
+                                placeholder="Bắt đầu viết câu chuyện của bạn tại đây... (Nhấn Enter để xuống đoạn mới)"
+                                class="theme-input font-reading w-full px-4 py-3 rounded-xl text-base leading-relaxed resize-y"></textarea>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" onclick="switchAuthorTab('chapters')" class="tag-inactive border px-4 py-2 rounded-xl text-sm font-medium">Hủy</button>
+                            <button type="submit" class="btn-accent px-5 py-2 rounded-xl text-sm font-medium">Đăng chương</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRM MODAL (No alert/confirm) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface rounded-2xl max-w-sm w-full p-6 fade-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-bold text-base mb-1" id="confirm-title">Xác nhận xóa</h4>
+            <p class="text-sec text-sm mb-5" id="confirm-message">Hành động này không thể hoàn tác.</p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button onclick="closeConfirmModal()" class="tag-inactive border px-4 py-2 rounded-xl text-sm font-medium flex-1">Hủy</button>
+                <button id="confirm-ok-btn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-medium flex-1 transition">Xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg surface flex items-center gap-2 fade-in">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500" id="toast-icon"></i>
+        <span id="toast-text">Đã lưu</span>
+    </div>
+
+    <script>
+        /* ==================== INITIAL SAMPLE DATA ==================== */
+        const STORAGE_KEY = 'goc_truyen_nho_v1';
+
+        const DEFAULT_STORIES = [
+            {
+                id: 'story-thap-quang-minh',
+                title: 'Tháp Quang Minh',
+                author: 'Lâm Phong',
+                tags: ['Fantasy', 'Phiêu lưu'],
+                status: 'Đang tiến hành',
+                cover: 'cover-indigo',
+                likes: 42,
+                synopsis: 'Giữa vùng đất bị bao phủ bởi sương mù vĩnh cửu, ngọn Tháp Quang Minh sừng sững như ngọn hải đăng cuối cùng của nhân loại. Khi ánh sáng ở tầng đỉnh bỗng nhiên chập chờn, Kael — một người gác đèn trẻ tuổi — buộc phải dấn thân vào hành trình vượt qua bảy tầng tháp để tìm lại ngọn lửa nguyên thủy.',
+                createdAt: '2026-12-20',
+                chapters: [
+                    {
+                        id: 'ch-tqm-1',
+                        title: 'Chương 1: Ngọn đèn không tắt',
+                        createdAt: '2026-12-20',
+                        content: `Đêm hôm đó, gió từ thung lũng Bạc thổi rít qua những khe đá của tầng ba, mang theo cái lạnh buốt thấm sâu vào tận xương tủy. Kael kéo chặt chiếc áo choàng len đã sờn vai, cẩn thận châm thêm dầu thông vào chiếc đèn lồng đồng treo ngay giữa hành lang.\n\nTừ khi còn nhỏ, ông nội đã dặn cậu rằng chỉ cần Tháp Quang Minh còn sáng, bóng tối sẽ không thể nuốt chửng thị trấn phía dưới. Thế nhưng tối nay, ngọn lửa vàng ấm áp bỗng nhiên rung lên dữ dội dù chẳng hề có một cơn gió nào lọt vào bên trong lồng kính.\n\nKael nheo mắt nhìn lên phía trần tháp cao vút. Từ đỉnh cao hàng trăm thước, một luồng ánh sáng xanh nhạt vụt tắt, để lại cả bầu trời đêm trong sự im lặng đến rợn người. Tiếng chuông báo động cổ xưa vang lên ba hồi trầm đục — âm thanh mà suốt năm mươi năm qua chưa từng một lần cất tiếng.`
+                    },
+                    {
+                        id: 'ch-tqm-2',
+                        title: 'Chương 2: Lối vào tầng sương',
+                        createdAt: '2026-12-24',
+                        content: `Cánh cửa sắt dẫn lên tầng bốn bị phủ kín bởi lớp rêu phát sáng kỳ lạ. Kael đặt tay lên bản lề lạnh ngắt, cảm nhận rõ nhịp đập nhè nhẹ như thể chính ngọn tháp đang thở.\n\n"Cậu thực sự muốn đi lên sao?" Giọng nói quen thuộc vang lên từ phía sau. Lyra bước tới từ bóng tối, trên vai mang theo chiếc túi da đầy dược thảo và cây trượng gỗ bạch đàn.\n\n"Nếu không ai lên kiểm tra, trước bình minh thị trấn sẽ chìm trong sương mù," Kael đáp khẽ, ánh mắt kiên định. Lyra khẽ thở dài rồi mỉm cười: "Vậy thì đi thôi. Ít nhất tôi cũng không để cậu lạc giữa đám ảo ảnh trên đó một mình đâu."\n\nKhi cánh cửa kẽo kẹt mở ra, một làn gió ấm mang hương hoa lạ ùa tới, khác hẳn với sự lạnh lẽo bên dưới. Hành trình thực sự của họ chỉ mới bắt đầu.`
+                    }
+                ]
+            },
+            {
+                id: 'story-gia-toc-choi',
+                title: 'Gia Tộc Choi',
+                author: 'Minh Thư',
+                tags: ['Drama', 'BL'],
+                status: 'Hoàn thành',
+                cover: 'cover-rose',
+                likes: 68,
+                synopsis: 'Đằng sau cánh cổng gỗ lim uy nghi của gia tộc họ Choi là những bí mật kéo dài suốt ba thế hệ. Khi Choi Minho trở về sau bảy năm ở nước ngoài để tiếp quản tập đoàn, anh không ngờ người đứng bên cạnh bảo vệ mình lại là Seo Jihoon — người cộng sự lặng lẽ mà anh từng bỏ lại phía sau năm nào.',
+                createdAt: '2026-12-15',
+                chapters: [
+                    {
+                        id: 'ch-gtc-1',
+                        title: 'Chương 1: Ngày trở về',
+                        createdAt: '2026-12-15',
+                        content: `Mưa phùn giăng kín con đường dẫn vào biệt thự chính của gia tộc Choi. Chiếc xe đen dừng lại trước bậc thềm đá cẩm thạch. Cánh cửa mở ra, Choi Minho bước xuống với chiếc áo măng tô dài màu xám tro, ánh mắt bình thản quét qua khoảng sân rộng quen thuộc.\n\n"Chào mừng cậu chủ trở về."\n\nGiọng nói trầm ấm vang lên ngay bên cạnh khiến Minho khẽ khựng lại. Anh quay sang, bắt gặp đôi mắt sâu thẳm của Seo Jihoon dưới chiếc ô đen rộng. Bảy năm trôi qua, Jihoon cao hơn, đường nét khuôn mặt góc cạnh hơn, nhưng sự điềm tĩnh trong ánh nhìn ấy vẫn vẹn nguyên như ngày đầu.\n\n"Lâu rồi không gặp, Jihoon," Minho nói nhỏ, cố giấu đi sự dao động nơi lồng ngực. "Anh vẫn thích đứng dưới mưa đợi người khác như vậy à?"`
+                    },
+                    {
+                        id: 'ch-gtc-2',
+                        title: 'Chương 2: Lời hứa cũ',
+                        createdAt: '2026-12-18',
+                        content: `Phòng làm việc trên tầng hai vẫn giữ nguyên mùi gỗ tuyết tùng và trà ô long. Cuộc họp gia tộc kéo dài hơn ba tiếng đồng hồ cuối cùng cũng khép lại trong bầu không khí căng thẳng.\n\nKhi mọi người đã rời đi, Jihoon lặng lẽ đặt tách trà nóng xuống mặt bàn kính trước mặt Minho. "Cậu không cần phải gánh hết mọi thứ một mình đâu," anh nói khẽ.\n\nMinho ngước lên, nụ cười nhạt nơi khóe môi mang theo chút mệt mỏi: "Người nhà họ Choi chưa bao giờ được phép yếu đuối. Anh hiểu điều đó hơn ai hết mà."\n\nJihoon không trả lời bằng lời nói. Anh bước lại gần, nhẹ nhàng vén lọn tóc rũ trên trán Minho. Khoảng cách giữa hai người gần đến mức nghe rõ tiếng mưa rơi ngoài ô cửa kính. "Với họ thì có thể. Nhưng với tôi, cậu mãi mãi không cần phải gồng mình lên như thế."`
+                    }
+                ]
+            }
+        ];
+
+        /* ==================== STATE ==================== */
+        let state = {
+            stories: [],
+            bookmarks: [],
+            likedStories: [],
+            theme: 'light',
+            fontSize: 18,
+            searchQuery: '',
+            selectedGenre: 'Tất cả',
+            onlyBookmarks: false,
+            currentStoryId: null,
+            currentChapterIndex: 0,
+            managingStoryId: null,
+            selectedCover: 'cover-amber'
+        };
+
+        let confirmCallback = null;
+
+        /* ==================== STORAGE HELPERS ==================== */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.stories = Array.isArray(parsed.stories) && parsed.stories.length > 0 ? parsed.stories : DEFAULT_STORIES;
+                    state.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [];
+                    state.likedStories = Array.isArray(parsed.likedStories) ? parsed.likedStories : [];
+                    state.theme = parsed.theme || 'light';
+                    state.fontSize = parsed.fontSize || 18;
+                } else {
+                    state.stories = JSON.parse(JSON.stringify(DEFAULT_STORIES));
+                    saveState();
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu:', e);
+                state.stories = JSON.parse(JSON.stringify(DEFAULT_STORIES));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    stories: state.stories,
+                    bookmarks: state.bookmarks,
+                    likedStories: state.likedStories,
+                    theme: state.theme,
+                    fontSize: state.fontSize
+                }));
+            } catch (e) {
+                console.error('Lỗi lưu dữ liệu:', e);
+            }
+        }
+
+        /* ==================== THEME & SETTINGS ==================== */
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-theme-btn') === theme;
+                btn.style.backgroundColor = isActive ? 'var(--bg-surface)' : 'transparent';
+                btn.style.color = isActive ? 'var(--accent)' : 'var(--text-muted)';
+                btn.style.boxShadow = isActive ? '0 1px 4px rgba(0,0,0,0.12)' : 'none';
+            });
+            saveState();
+        }
+
+        function adjustFontSize(delta) {
+            const next = Math.min(28, Math.max(14, state.fontSize + delta));
+            state.fontSize = next;
+            document.getElementById('reader-content').style.fontSize = next + 'px';
+            document.getElementById('font-size-display').textContent = next;
+            saveState();
+        }
+
+        /* ==================== VIEWS NAVIGATION ==================== */
+        function showSection(id) {
+            ['home-view', 'detail-view', 'reader-view'].forEach(sec => {
+                document.getElementById(sec).classList.toggle('hidden', sec !== id);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function goHome() {
+            state.currentStoryId = null;
+            renderHome();
+            showSection('home-view');
+        }
+
+        /* ==================== HOME RENDERING ==================== */
+        function getAllGenres() {
+            const set = new Set(['Tất cả']);
+            state.stories.forEach(s => (s.tags || []).forEach(t => set.add(t)));
+            return Array.from(set);
+        }
+
+        function renderGenrePills() {
+            const container = document.getElementById('genre-pills');
+            const genres = getAllGenres();
+            container.innerHTML = genres.map(g => {
+                const active = state.selectedGenre === g;
+                return `<button onclick="selectGenre('${g.replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap transition ${active ? 'tag-active' : 'tag-inactive'}">
+                    ${g}
+                </button>`;
+            }).join('');
+        }
+
+        function selectGenre(genre) {
+            state.selectedGenre = genre;
+            renderHome();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val.trim().toLowerCase();
+            renderHome();
+        }
+
+        function toggleBookmarkFilter() {
+            state.onlyBookmarks = !state.onlyBookmarks;
+            const btn = document.getElementById('bookmark-filter-btn');
+            btn.classList.toggle('tag-active', state.onlyBookmarks);
+            btn.classList.toggle('tag-inactive', !state.onlyBookmarks);
+            renderHome();
+        }
+
+        function resetFilters() {
+            state.searchQuery = '';
+            state.selectedGenre = 'Tất cả';
+            state.onlyBookmarks = false;
+            document.getElementById('search-input').value = '';
+            const btn = document.getElementById('bookmark-filter-btn');
+            btn.classList.remove('tag-active');
+            btn.classList.add('tag-inactive');
+            renderHome();
+        }
+
+        function renderHome() {
+            renderGenrePills();
+            document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+
+            const filtered = state.stories.filter(s => {
+                const matchGenre = state.selectedGenre === 'Tất cả' || (s.tags || []).includes(state.selectedGenre);
+                const matchBookmark = !state.onlyBookmarks || state.bookmarks.includes(s.id);
+                const q = state.searchQuery;
+                const matchSearch = !q ||
+                    s.title.toLowerCase().includes(q) ||
+                    s.author.toLowerCase().includes(q) ||
+                    s.synopsis.toLowerCase().includes(q) ||
+                    (s.tags || []).some(t => t.toLowerCase().includes(q));
+                return matchGenre && matchBookmark && matchSearch;
+            });
+
+            const grid = document.getElementById('stories-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(story => {
+                    const isBookmarked = state.bookmarks.includes(story.id);
+                    const chCount = (story.chapters || []).length;
+                    const tagsHtml = (story.tags || []).slice(0, 3).map(t =>
+                        `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent-text);">${t}</span>`
+                    ).join('');
+                    const statusColor = story.status === 'Hoàn thành' ? 'bg-emerald-500/90' : 'bg-amber-500/90';
+
+                    return `
+                    <article onclick="openStoryDetail('${story.id}')" class="surface rounded-2xl overflow-hidden cursor-pointer flex flex-col group transition hover:-translate-y-1">
+                        <!-- Cover Header -->
+                        <div class="${story.cover || 'cover-amber'} h-36 p-4 flex flex-col justify-between text-white relative">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${statusColor} text-white shadow-sm">
+                                    ${story.status}
+                                </span>
+                                ${isBookmarked ? `<span class="w-7 h-7 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center"><i data-lucide="bookmark" class="w-3.5 h-3.5 fill-current"></i></span>` : ''}
+                            </div>
+                            <div>
+                                <h3 class="font-reading font-semibold text-xl leading-tight line-clamp-1 group-hover:underline">${story.title}</h3>
+                                <p class="text-xs text-white/80 mt-0.5">Tác giả: ${story.author}</p>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex flex-wrap gap-1.5 mb-2.5">${tagsHtml}</div>
+                                <p class="text-sec text-sm leading-relaxed line-clamp-3">${story.synopsis}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t theme-border text-xs text-mut">
+                                <span class="flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5"></i> ${chCount} chương</span>
+                                <span class="flex items-center gap-1"><i data-lucide="heart" class="w-3.5 h-3.5"></i> ${story.likes || 0}</span>
+                            </div>
+                        </div>
+                    </article>`;
+                }).join('');
+            }
+            lucide.createIcons();
+        }
+
+        /* ==================== STORY DETAIL VIEW ==================== */
+        function getCurrentStory() {
+            return state.stories.find(s => s.id === state.currentStoryId);
+        }
+
+        function openStoryDetail(storyId) {
+            state.currentStoryId = storyId;
+            const story = getCurrentStory();
+            if (!story) return goHome();
+
+            const coverEl = document.getElementById('detail-cover');
+            coverEl.className = `${story.cover || 'cover-amber'} w-full md:w-52 h-64 md:h-72 rounded-2xl p-5 flex flex-col justify-between text-white shadow-md shrink-0`;
+            document.getElementById('detail-status-badge').textContent = story.status;
+            document.getElementById('detail-cover-title').textContent = story.title;
+            document.getElementById('detail-cover-author').textContent = story.author;
+
+            document.getElementById('detail-title').textContent = story.title;
+            document.getElementById('detail-author').textContent = story.author;
+            document.getElementById('detail-synopsis').textContent = story.synopsis;
+            document.getElementById('detail-tags').innerHTML = (story.tags || []).map(t =>
+                `<span class="text-xs font-medium px-2.5 py-1 rounded-full" style="background-color: var(--accent-soft); color: var(--accent-text);">${t}</span>`
+            ).join('');
+
+            updateLikeAndBookmarkButtons(story);
+
+            const chapters = story.chapters || [];
+            document.getElementById('detail-chapter-count').textContent = chapters.length;
+            const listEl = document.getElementById('detail-chapters-list');
+
+            if (chapters.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-mut py-6 text-center">Truyện chưa có chương nào. Hãy nhấn "Thêm chương" để bắt đầu viết nhé!</p>`;
+                document.getElementById('btn-start-reading').classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                document.getElementById('btn-start-reading').classList.remove('opacity-50', 'pointer-events-none');
+                listEl.innerHTML = chapters.map((ch, idx) => `
+                    <button onclick="openReader('${story.id}', ${idx})" class="w-full py-3.5 px-2 flex items-center justify-between gap-3 text-left surface-hover rounded-xl transition">
+                        <div class="min-w-0">
+                            <p class="font-medium text-sm sm:text-base truncate">${ch.title}</p>
+                            <p class="text-xs text-mut mt-0.5">${countWords(ch.content)} từ • ${ch.createdAt || 'Mới cập nhật'}</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-mut shrink-0"></i>
+                    </button>
+                `).join('');
+            }
+
+            showSection('detail-view');
+        }
+
+        function updateLikeAndBookmarkButtons(story) {
+            const isLiked = state.likedStories.includes(story.id);
+            const isBookmarked = state.bookmarks.includes(story.id);
+
+            document.getElementById('detail-like-count').textContent = story.likes || 0;
+            const dLikeBtn = document.getElementById('detail-like-btn');
+            dLikeBtn.classList.toggle('text-rose-500', isLiked);
+            dLikeBtn.classList.toggle('border-rose-400', isLiked);
+
+            const dBmBtn = document.getElementById('detail-bookmark-btn');
+            dBmBtn.classList.toggle('tag-active', isBookmarked);
+            dBmBtn.classList.toggle('tag-inactive', !isBookmarked);
+            document.getElementById('detail-bookmark-text').textContent = isBookmarked ? 'Đã lưu' : 'Lưu truyện';
+
+            const rLikeBtn = document.getElementById('reader-like-btn');
+            rLikeBtn.classList.toggle('text-rose-500', isLiked);
+            const rBmBtn = document.getElementById('reader-bookmark-btn');
+            rBmBtn.classList.toggle('tag-active', isBookmarked);
+            rBmBtn.classList.toggle('tag-inactive', !isBookmarked);
+        }
+
+        function toggleLikeCurrentStory() {
+            const story = getCurrentStory();
+            if (!story) return;
+            const idx = state.likedStories.indexOf(story.id);
+            if (idx === -1) {
+                state.likedStories.push(story.id);
+                story.likes = (story.likes || 0) + 1;
+                showToast('Đã thích truyện này!');
+            } else {
+                state.likedStories.splice(idx, 1);
+                story.likes = Math.max(0, (story.likes || 0) - 1);
+            }
+            saveState();
+            updateLikeAndBookmarkButtons(story);
+        }
+
+        function toggleBookmarkCurrentStory() {
+            const story = getCurrentStory();
+            if (!story) return;
+            const idx = state.bookmarks.indexOf(story.id);
+            if (idx === -1) {
+                state.bookmarks.push(story.id);
+                showToast('Đã lưu vào danh sách đọc!');
+            } else {
+                state.bookmarks.splice(idx, 1);
+                showToast('Đã bỏ lưu truyện.');
+            }
+            saveState();
+            updateLikeAndBookmarkButtons(story);
+        }
+
+        /* ==================== READING VIEW ==================== */
+        function startReadingFirstChapter() {
+            const story = getCurrentStory();
+            if (story && story.chapters && story.chapters.length > 0) {
+                openReader(story.id, 0);
+            }
+        }
+
+        function openReader(storyId, chapterIndex) {
+            state.currentStoryId = storyId;
+            state.currentChapterIndex = chapterIndex;
+            const story = getCurrentStory();
+            if (!story || !story.chapters || !story.chapters[chapterIndex]) return;
+
+            const ch = story.chapters[chapterIndex];
+            document.getElementById('reader-back-title').textContent = story.title;
+            document.getElementById('reader-story-title').textContent = `${story.title} — ${story.author}`;
+            document.getElementById('reader-chapter-title').textContent = ch.title;
+            document.getElementById('reader-chapter-meta').textContent = `${countWords(ch.content)} từ • Đăng ngày ${ch.createdAt || 'Hôm nay'}`;
+
+            const contentEl = document.getElementById('reader-content');
+            contentEl.style.fontSize = state.fontSize + 'px';
+            document.getElementById('font-size-display').textContent = state.fontSize;
+
+            const paragraphs = (ch.content || '').split(/\n+/).filter(p => p.trim().length > 0);
+            contentEl.innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+            // Navigation dropdown & buttons
+            const select = document.getElementById('reader-chapter-select');
+            select.innerHTML = story.chapters.map((c, i) => `<option value="${i}" ${i === chapterIndex ? 'selected' : ''}>${c.title}</option>`).join('');
+
+            document.getElementById('btn-prev-chapter').disabled = chapterIndex <= 0;
+            document.getElementById('btn-next-chapter').disabled = chapterIndex >= story.chapters.length - 1;
+
+            updateLikeAndBookmarkButtons(story);
+            showSection('reader-view');
+        }
+
+        function navigateChapter(delta) {
+            const story = getCurrentStory();
+            if (!story) return;
+            const nextIdx = state.currentChapterIndex + delta;
+            if (nextIdx >= 0 && nextIdx < story.chapters.length) {
+                openReader(story.id, nextIdx);
+            }
+        }
+
+        function selectChapterFromDropdown(val) {
+            openReader(state.currentStoryId, parseInt(val, 10));
+        }
+
+        /* ==================== AUTHOR DASHBOARD MODAL ==================== */
+        function openAuthorModal() {
+            document.getElementById('author-modal').classList.remove('hidden');
+            switchAuthorTab('list');
+            renderAuthorStoriesList();
+            lucide.createIcons();
+        }
+
+        function openCreateStoryForm() {
+            openAuthorModal();
+            showStoryForm();
+        }
+
+        function openChapterManagerForCurrent() {
+            if (!state.currentStoryId) return;
+            openAuthorModal();
+            manageChapters(state.currentStoryId);
+        }
+
+        function openAddChapterForCurrent() {
+            if (!state.currentStoryId) return;
+            openAuthorModal();
+            manageChapters(state.currentStoryId);
+            showChapterForm();
+        }
+
+        function closeAuthorModal() {
+            document.getElementById('author-modal').classList.add('hidden');
+            if (!document.getElementById('home-view').classList.contains('hidden')) {
+                renderHome();
+            } else if (!document.getElementById('detail-view').classList.contains('hidden') && state.currentStoryId) {
+                openStoryDetail(state.currentStoryId);
+            }
+        }
+
+        function switchAuthorTab(tab) {
+            const tabs = {
+                list: 'author-tab-list',
+                storyForm: 'author-tab-story-form',
+                chapters: 'author-tab-chapters',
+                chapterForm: 'author-tab-chapter-form'
+            };
+            Object.entries(tabs).forEach(([key, id]) => {
+                document.getElementById(id).classList.toggle('hidden', key !== tab);
+            });
+            lucide.createIcons();
+        }
+
+        function renderAuthorStoriesList() {
+            document.getElementById('author-story-count').textContent = state.stories.length;
+            const container = document.getElementById('author-stories-list');
+            if (state.stories.length === 0) {
+                container.innerHTML = `<p class="text-center text-mut text-sm py-8">Chưa có truyện nào. Nhấn "Tạo truyện mới" để bắt đầu!</p>`;
+                return;
+            }
+            container.innerHTML = state.stories.map(s => `
+                <div class="p-3.5 rounded-xl border theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="${s.cover || 'cover-amber'} w-10 h-12 rounded-lg shrink-0"></div>
+                        <div class="min-w-0">
+                            <h5 class="font-semibold text-sm truncate">${s.title}</h5>
+                            <p class="text-xs text-mut">${s.author} • ${(s.chapters || []).length} chương • ${s.status}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="manageChapters('${s.id}')" class="tag-inactive border px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Chương
+                        </button>
+                        <button onclick="showStoryForm('${s.id}')" class="tag-inactive border p-1.5 rounded-lg" title="Sửa truyện">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="confirmDeleteStory('${s.id}')" class="tag-inactive border p-1.5 rounded-lg text-red-500 hover:bg-red-500/10" title="Xóa truyện">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function selectCover(coverClass) {
+            state.selectedCover = coverClass;
+            document.querySelectorAll('.cover-opt').forEach(btn => {
+                const isSel = btn.getAttribute('data-cover') === coverClass;
+                btn.classList.toggle('ring-2', isSel);
+                btn.classList.toggle('ring-offset-2', isSel);
+                btn.classList.toggle('ring-amber-600', isSel);
+            });
+        }
+
+        function showStoryForm(storyId = null) {
+            switchAuthorTab('storyForm');
+            if (storyId) {
+                const s = state.stories.find(item => item.id === storyId);
+                if (!s) return;
+                document.getElementById('story-form-id').value = s.id;
+                document.getElementById('story-form-title').value = s.title;
+                document.getElementById('story-form-author').value = s.author;
+                document.getElementById('story-form-status').value = s.status;
+                document.getElementById('story-form-tags').value = (s.tags || []).join(', ');
+                document.getElementById('story-form-synopsis').value = s.synopsis;
+                selectCover(s.cover || 'cover-amber');
+            } else {
+                document.getElementById('story-form-id').value = '';
+                document.getElementById('story-form-title').value = '';
+                document.getElementById('story-form-author').value = '';
+                document.getElementById('story-form-status').value = 'Đang tiến hành';
+                document.getElementById('story-form-tags').value = '';
+                document.getElementById('story-form-synopsis').value = '';
+                selectCover('cover-amber');
+            }
+        }
+
+        function saveStoryForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('story-form-id').value;
+            const title = document.getElementById('story-form-title').value.trim();
+            const author = document.getElementById('story-form-author').value.trim();
+            const status = document.getElementById('story-form-status').value;
+            const tagsRaw = document.getElementById('story-form-tags').value;
+            const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+            const synopsis = document.getElementById('story-form-synopsis').value.trim();
+
+            if (id) {
+                const s = state.stories.find(item => item.id === id);
+                if (s) {
+                    s.title = title;
+                    s.author = author;
+                    s.status = status;
+                    s.tags = tags.length ? tags : ['Truyện mới'];
+                    s.synopsis = synopsis;
+                    s.cover = state.selectedCover;
+                    showToast('Đã cập nhật thông tin truyện!');
+                }
+            } else {
+                state.stories.unshift({
+                    id: 'story-' + Date.now(),
+                    title,
+                    author,
+                    status,
+                    tags: tags.length ? tags : ['Truyện mới'],
+                    synopsis,
+                    cover: state.selectedCover,
+                    likes: 0,
+                    createdAt: getTodayString(),
+                    chapters: []
+                });
+                showToast('Đã tạo truyện mới thành công!');
+            }
+
+            saveState();
+            renderAuthorStoriesList();
+            switchAuthorTab('list');
+        }
+
+        function confirmDeleteStory(storyId) {
+            const s = state.stories.find(item => item.id === storyId);
+            if (!s) return;
+            openConfirmModal(
+                'Xóa tác phẩm?',
+                `Bạn có chắc muốn xóa truyện "${s.title}" cùng toàn bộ chương của truyện này?`,
+                () => {
+                    state.stories = state.stories.filter(item => item.id !== storyId);
+                    state.bookmarks = state.bookmarks.filter(id => id !== storyId);
+                    if (state.currentStoryId === storyId) {
+                        state.currentStoryId = null;
+                        showSection('home-view');
+                    }
+                    saveState();
+                    renderAuthorStoriesList();
+                    renderHome();
+                    showToast('Đã xóa truyện.');
+                }
+            );
+        }
+
+        /* ==================== CHAPTER MANAGEMENT ==================== */
+        function manageChapters(storyId) {
+            state.managingStoryId = storyId;
+            const story = state.stories.find(s => s.id === storyId);
+            if (!story) return;
+
+            document.getElementById('manage-chapters-story-title').textContent = `Quản lý chương: ${story.title}`;
+            const container = document.getElementById('manage-chapters-list');
+            const chapters = story.chapters || [];
+
+            if (chapters.length === 0) {
+                container.innerHTML = `<p class="text-sm text-mut text-center py-8">Truyện chưa có chương nào.</p>`;
+            } else {
+                container.innerHTML = chapters.map(ch => `
+                    <div class="p-3 rounded-xl border theme-border flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-medium text-sm truncate">${ch.title}</p>
+                            <p class="text-xs text-mut">${countWords(ch.content)} từ • ${ch.createdAt || ''}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="showChapterForm('${ch.id}')" class="tag-inactive border p-1.5 rounded-lg" title="Sửa chương">
+                                <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="confirmDeleteChapter('${ch.id}')" class="tag-inactive border p-1.5 rounded-lg text-red-500 hover:bg-red-500/10" title="Xóa chương">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            switchAuthorTab('chapters');
+        }
+
+        function showChapterForm(chapterId = null) {
+            const story = state.stories.find(s => s.id === state.managingStoryId);
+            if (!story) return;
+
+            switchAuthorTab('chapterForm');
+            if (chapterId) {
+                const ch = story.chapters.find(c => c.id === chapterId);
+                if (!ch) return;
+                document.getElementById('chapter-form-id').value = ch.id;
+                document.getElementById('chapter-form-title').value = ch.title;
+                document.getElementById('chapter-form-content').value = ch.content;
+            } else {
+                document.getElementById('chapter-form-id').value = '';
+                document.getElementById('chapter-form-title').value = `Chương ${(story.chapters || []).length + 1}: `;
+                document.getElementById('chapter-form-content').value = '';
+            }
+            updateWordCount();
+        }
+
+        function saveChapterForm(e) {
+            e.preventDefault();
+            const story = state.stories.find(s => s.id === state.managingStoryId);
+            if (!story) return;
+
+            const chId = document.getElementById('chapter-form-id').value;
+            const title = document.getElementById('chapter-form-title').value.trim();
+            const content = document.getElementById('chapter-form-content').value.trim();
+
+            if (!story.chapters) story.chapters = [];
+
+            if (chId) {
+                const ch = story.chapters.find(c => c.id === chId);
+                if (ch) {
+                    ch.title = title;
+                    ch.content = content;
+                    showToast('Đã cập nhật chương!');
+                }
+            } else {
+                story.chapters.push({
+                    id: 'ch-' + Date.now(),
+                    title,
+                    content,
+                    createdAt: getTodayString()
+                });
+                showToast('Đã đăng chương mới!');
+            }
+
+            saveState();
+            manageChapters(story.id);
+        }
+
+        function confirmDeleteChapter(chapterId) {
+            const story = state.stories.find(s => s.id === state.managingStoryId);
+            if (!story) return;
+            const ch = story.chapters.find(c => c.id === chapterId);
+            if (!ch) return;
+
+            openConfirmModal(
+                'Xóa chương này?',
+                `Bạn có chắc muốn xóa "${ch.title}" khỏi truyện "${story.title}"?`,
+                () => {
+                    story.chapters = story.chapters.filter(c => c.id !== chapterId);
+                    saveState();
+                    manageChapters(story.id);
+                    showToast('Đã xóa chương.');
+                }
+            );
+        }
+
+        function updateWordCount() {
+            const val = document.getElementById('chapter-form-content').value;
+            document.getElementById('editor-word-count').textContent = `${countWords(val)} từ`;
+        }
+
+        /* ==================== CONFIRM & TOAST HELPERS ==================== */
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            lucide.createIcons();
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        /* ==================== UTILS ==================== */
+        function countWords(text) {
+            if (!text || !text.trim()) return 0;
+            return text.trim().split(/\s+/).length;
+        }
+
+        function getTodayString() {
+            const d = new Date();
+            return d.toISOString().split('T')[0];
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* ==================== BOOTSTRAP ==================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setTheme(state.theme);
+            renderHome();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
